@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>用户列表</title>
+    <!-- 引入Element Plus样式 -->
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <!-- 引入Vue -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- 引入Element Plus -->
+    <script src="https://unpkg.com/element-plus/dist/index.full.js"></script>
+    <!-- 引入Axios -->
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body>
+<div id="app">
+    <h2>用户列表</h2>
+    <button @click="loadUsers">加载用户</button>
+    <br>
+<i>其实我觉得突然出现乱码挺吓人的</i>
+    <br>
+    <table border="1" cellpadding="10" v-if="users.length > 0">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>姓名</th>
+            <th>邮箱</th>
+            <th>年龄</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr v-for="user in users" :key="user.id">
+            <td>{{ user.id }}</td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.age }}</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p v-else>暂无数据</p>
+</div>
+
+<script>
+    const { createApp, ref } = Vue;
+
+    createApp({
+        setup() {
+            const users = ref([]);
+
+            // 加载用户数据
+            const loadUsers = async () => {
+                try {
+                    const response = await axios.get('http://localhost:8080/users');
+                    users.value = response.data;
+                    console.log('加载成功:', users.value);
+                } catch (error) {
+                    console.error('加载失败:', error);
+                    alert('加载失败，请检查后端是否运行');
+                }
+            };
+
+            return {
+                users,
+                loadUsers
+            };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>
