@@ -1,3 +1,4 @@
+ 模板
 <!-- src/views/Register.vue -->
 <template>
   <div class="register-container">
@@ -103,7 +104,7 @@
 
 <script setup>
 import { ref, reactive } from 'vue';
-import { useRouter } from 'vue-router';
+import {createRouter as $router, useRouter} from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { useUserStore } from '@/store';
 
@@ -113,6 +114,9 @@ const userStore = useUserStore();
 const registerFormRef = ref();
 const loading = ref(false);
 
+/**
+ * 注册表单数据模型
+ */
 const registerForm = reactive({
   username: '',
   nickname: '',
@@ -122,7 +126,12 @@ const registerForm = reactive({
   confirmPassword: ''
 });
 
-// 验证规则
+/**
+ * 用户名验证规则函数
+ * @param {Object} rule - 表单校验规则对象
+ * @param {*} value - 当前字段的值
+ * @param {Function} callback - 回调函数，用于返回验证结果
+ */
 const validateUsername = (rule, value, callback) => {
   if (!value) {
     callback(new Error('请输入用户名'));
@@ -135,6 +144,12 @@ const validateUsername = (rule, value, callback) => {
   }
 };
 
+/**
+ * 密码验证规则函数
+ * @param {Object} rule - 表单校验规则对象
+ * @param {*} value - 当前字段的值
+ * @param {Function} callback - 回调函数，用于返回验证结果
+ */
 const validatePassword = (rule, value, callback) => {
   if (!value) {
     callback(new Error('请输入密码'));
@@ -145,6 +160,12 @@ const validatePassword = (rule, value, callback) => {
   }
 };
 
+/**
+ * 确认密码验证规则函数
+ * @param {Object} rule - 表单校验规则对象
+ * @param {*} value - 当前字段的值
+ * @param {Function} callback - 回调函数，用于返回验证结果
+ */
 const validateConfirmPassword = (rule, value, callback) => {
   if (!value) {
     callback(new Error('请确认密码'));
@@ -155,6 +176,9 @@ const validateConfirmPassword = (rule, value, callback) => {
   }
 };
 
+/**
+ * 注册表单验证规则配置
+ */
 const registerRules = {
   username: [
     { validator: validateUsername, trigger: 'blur' }
@@ -178,7 +202,10 @@ const registerRules = {
   ]
 };
 
-// 处理注册
+/**
+ * 处理用户注册逻辑
+ * 包括表单验证、提交请求以及跳转等操作
+ */
 const handleRegister = async () => {
   try {
     // 验证表单

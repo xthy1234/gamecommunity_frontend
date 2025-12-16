@@ -1,19 +1,25 @@
+ 模板
 <!-- src/views/Home.vue -->
 <template>
   <div class="home-container">
+    <!-- 页面头部区域：展示标题与用户信息下拉菜单 -->
     <div class="header">
       <div class="header-left">
         <h1>欢迎来到用户系统</h1>
       </div>
       <div class="header-right">
+        <!-- 用户信息下拉菜单 -->
         <el-dropdown @command="handleCommand">
           <span class="user-info">
+            <!-- 显示用户头像或首字母 -->
             <el-avatar :size="40" :src="userInfo?.avatar">
               {{ userInfo?.nickname?.charAt(0) }}
             </el-avatar>
+            <!-- 显示用户昵称或用户名 -->
             <span class="user-name">{{ userInfo?.nickname || userInfo?.username }}</span>
             <el-icon><ArrowDown /></el-icon>
           </span>
+          <!-- 下拉菜单项 -->
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="profile">个人资料</el-dropdown-item>
@@ -25,7 +31,9 @@
       </div>
     </div>
 
+    <!-- 主体内容区域 -->
     <div class="content">
+      <!-- 展示用户基本信息的卡片 -->
       <div class="welcome-card">
         <el-card>
           <template #header>
@@ -59,8 +67,10 @@
         </el-card>
       </div>
 
+      <!-- 快捷操作区域 -->
       <div class="quick-actions">
         <el-row :gutter="20">
+          <!-- 修改资料快捷入口 -->
           <el-col :span="8">
             <el-card shadow="hover" class="action-card">
               <template #header>
@@ -73,6 +83,7 @@
               <el-button type="primary" @click="$router.push('/profile')">去修改</el-button>
             </el-card>
           </el-col>
+          <!-- 修改密码快捷入口 -->
           <el-col :span="8">
             <el-card shadow="hover" class="action-card">
               <template #header>
@@ -85,6 +96,7 @@
               <el-button type="primary" @click="$router.push('/password')">去修改</el-button>
             </el-card>
           </el-col>
+          <!-- 账户设置快捷入口 -->
           <el-col :span="8">
             <el-card shadow="hover" class="action-card">
               <template #header>
@@ -105,7 +117,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import {createRouter as $router, useRouter} from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { ArrowDown, User, Lock, Setting } from '@element-plus/icons-vue';
 import { useUserStore } from '@/store';
@@ -115,7 +127,12 @@ const userStore = useUserStore();
 
 const userInfo = ref(null);
 
-// 加载用户信息
+/**
+ * 加载当前用户的详细信息
+ *
+ * 此方法通过调用 userStore 中的方法获取用户数据，并赋值给 userInfo 响应式变量。
+ * 若请求失败，则在控制台输出错误日志。
+ */
 const loadUserInfo = async () => {
   try {
     userInfo.value = await userStore.getUserInfo();
@@ -124,7 +141,16 @@ const loadUserInfo = async () => {
   }
 };
 
-// 处理下拉菜单命令
+/**
+ * 处理顶部用户菜单中的命令点击事件
+ *
+ * 根据传入的 command 参数执行不同的逻辑：
+ * - logout：弹出确认框后登出并跳转到登录页；
+ * - profile：跳转至个人资料页面；
+ * - settings：跳转至设置页面。
+ *
+ * @param {string} command - 来自 el-dropdown 的指令标识符（如 "logout", "profile"）
+ */
 const handleCommand = async (command) => {
   if (command === 'logout') {
     try {
@@ -147,17 +173,20 @@ const handleCommand = async (command) => {
   }
 };
 
+// 组件挂载时自动加载用户信息
 onMounted(() => {
   loadUserInfo();
 });
 </script>
 
 <style scoped>
+/* 容器整体样式 */
 .home-container {
   min-height: 100vh;
   background-color: #f5f7fa;
 }
 
+/* 顶部导航栏布局及样式 */
 .header {
   display: flex;
   justify-content: space-between;
@@ -173,6 +202,7 @@ onMounted(() => {
   color: #333;
 }
 
+/* 用户信息区域样式 */
 .user-info {
   display: flex;
   align-items: center;
@@ -191,12 +221,14 @@ onMounted(() => {
   font-size: 16px;
 }
 
+/* 内容区主容器样式 */
 .content {
   padding: 30px;
   max-width: 1200px;
   margin: 0 auto;
 }
 
+/* 欢迎卡片样式 */
 .welcome-card {
   margin-bottom: 30px;
 }
@@ -206,6 +238,7 @@ onMounted(() => {
   font-weight: bold;
 }
 
+/* 用户详情列表样式 */
 .user-details {
   padding: 10px 0;
 }
@@ -228,6 +261,7 @@ onMounted(() => {
   color: #333;
 }
 
+/* 快捷操作区域样式 */
 .quick-actions {
   margin-top: 30px;
 }

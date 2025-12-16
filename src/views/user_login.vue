@@ -1,5 +1,3 @@
-
-
 <template>
 <div class="login-container" >
   <div class="login-box">
@@ -8,85 +6,91 @@
       <p>欢迎回来，请登录</p>
     </div>
 
-
-<el-form
-    ref="loginFormRef"
-    :model="loginForm"
-    :rules="loginRules"
-    class="login-form"
-    @keyup.enter="handlelogin"
-    label-width="80px">
-  <el-form-item prop="username">
-    <el-input v-model="loginForm.username"
-              placeholder="请输入用户名"
-              prefix-icon="User"
-              size="large"
-              clearable
-    />
-  </el-form-item>
-  <el-form-item prop="password">
-    <el-input v-model="loginForm.password"
-              placeholder="请输入密码"
-              prefix-icon="Lock"
-              size="large"
-              clearable
-              type="password"
-              show-password
-    />
-  </el-form-item>
-  <el-form-item>
-    <el-checkbox v-model="loginForm.rememberMe">记住我</el-checkbox>
-    <div style="float: right;">
-      <el-link type="primary" :underline="false" @click="$router.push('/forgot')">
-        忘记密码
-      </el-link>
-    </div>
-  </el-form-item>
-  <el-form-item>
-    <el-button
-        type="primary"
-        size="large"
-        :loading="loading"
-        style="width: 100%"
-        @click="handlelogin"
-    >
-      {{ loading ? '登录中...' : '登录' }}
-    </el-button>
-  </el-form-item>
-  <div class="login-footer">
-    <span>没有账号？</span>
-    <el-link
-        type="primary"
-        :underline="false"
-        @click="$router.push('/register')"
-    >
-      立即注册
-    </el-link>
-  </div>
-</el-form>
+    <!-- 登录表单 -->
+    <el-form
+        ref="loginFormRef"
+        :model="loginForm"
+        :rules="loginRules"
+        class="login-form"
+        @keyup.enter="handlelogin"
+        label-width="80px">
+      <el-form-item prop="username">
+        <el-input v-model="loginForm.username"
+                  placeholder="请输入用户名"
+                  prefix-icon="User"
+                  size="large"
+                  clearable
+        />
+      </el-form-item>
+      <el-form-item prop="password">
+        <el-input v-model="loginForm.password"
+                  placeholder="请输入密码"
+                  prefix-icon="Lock"
+                  size="large"
+                  clearable
+                  type="password"
+                  show-password
+        />
+      </el-form-item>
+      <el-form-item>
+        <el-checkbox v-model="loginForm.rememberMe">记住我</el-checkbox>
+        <div style="float: right;">
+          <el-link type="primary" :underline="false" @click="$router.push('/forgot')">
+            忘记密码
+          </el-link>
+        </div>
+      </el-form-item>
+      <el-form-item>
+        <el-button
+            type="primary"
+            size="large"
+            :loading="loading"
+            style="width: 100%"
+            @click="handlelogin"
+        >
+          {{ loading ? '登录中...' : '登录' }}
+        </el-button>
+      </el-form-item>
+      <div class="login-footer">
+        <span>没有账号？</span>
+        <el-link
+            type="primary"
+            :underline="false"
+            @click="$router.push('/register')"
+        >
+          立即注册
+        </el-link>
+      </div>
+    </el-form>
   </div>
 </div>
 
 </template>
-<script setup>
 
+<script setup>
 import {useUserStore} from "@/store";
 import {ref} from "vue";
 import {ElMessage} from "element-plus";
-import {useRoute, useRouter} from "vue-router";
+import {createRouter as $router, useRoute, useRouter} from "vue-router";
 
 const router = useRouter();
 const route = useRoute();
 const userStore = useUserStore();
 
+// 表单引用，用于调用表单方法如 validate()
 const loginFormRef= ref();
+
+// 控制登录按钮加载状态
 const loading = ref(false);
+
+// 登录表单数据模型
 const loginForm = ref({
   username: '',
   password: '',
   rememberMe: false
 });
 
+// 登录表单校验规则
 const loginRules = {
   username: [
     { required: true, message: '请输入用户名', trigger: 'blur' }
@@ -97,36 +101,68 @@ const loginRules = {
   ]
 };
 
+/**
+ * 处理用户登录逻辑
+ * 验证表单 -> 设置加载状态 -> 调用 store 的登录方法 -> 根据 redirect 参数跳转页面
+ */
 const handlelogin = async () => {
   try {
+    // 触发表单验证
     await loginFormRef.value.validate();
+    
+    // 开始登录流程，显示加载动画
     loading.value = true;
+    
+    // 执行登录操作
     await userStore.login(loginForm.value);
+    
+    // 登录成功后关闭加载动画
     loading.value = false;
-    router.push(route.query.redirect || '/');
+    
+    // 获取重定向路径（如果有）
+    const redirect = Array.isArray(route.query.redirect) 
+      ? route.query.redirect[0] 
+      : route.query.redirect;
+
+    // 跳转到目标页面或首页
+    router.push(redirect || '/');
+
   } catch (error) {
+    // 登录失败时关闭加载动画
     loading.value = false;
+    
+    // 显示错误信息（排除表单验证失败的情况）
     if (error.message !== '表单验证失败' ){
       ElMessage.error(error.message ||'登录失败');
     }
   }finally {
+    // 确保加载状态被清除
     loading.value=false;
   }
 };
 
+/**
+ * 初始化函数：检查用户是否已登录并获取用户信息
+ * 如果用户已登录则尝试获取用户信息，若失败则退出登录
+ */
 const init = async () => {
+  // 判断用户是否已经登录
   if (userStore.isLogin){
     try {
+      // 已登录状态下获取用户详细信息
       await userStore.getUserInfo();
     }catch (error){
+      // 获取用户信息失败时执行登出操作
       await userStore.logout();
     }
   }
 };
 
+// 页面初始化时运行
 init();
 
 </script>
+
 <style scoped>
 .login-container {
   display: flex;
