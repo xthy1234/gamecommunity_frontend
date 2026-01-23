@@ -1,70 +1,65 @@
 import {useUserStore} from "@/store";
 import { createRouter, createWebHistory } from 'vue-router';
 
+import Layout from '@/layout/layout_index.vue';
+import Login from '@/views/user_login.vue';
+import Register from '@/views/user_register.vue';
+import Home from '@/views/home_page.vue';
+import Profile from '@/views/user_profile.vue';
+//import Settings from '@/views/modify_usersettings.vue';
 /**
  * 路由配置数组，定义了应用的所有路由规则
  * 每个路由对象包含路径、名称、组件和元信息等属性
  */
 const  routes =[
-
     /**
-     * 根路径重定向到首页
-     */
-    {
-        path: '/',
-        redirect: '/home'
-    },
-    /**
-     * 登录页面路由
+     * 登录注册页面路由
      * 需要游客身份访问（未登录用户）
      */
     {
         path: '/login',
         name: 'Login',
-        component: () => import('@/views/user_login.vue'),
+        component: Login,
         meta: {
             title: '登录',
             requireGuest: true
         }
     },
-    /**
-     * 注册页面路由
-     * 需要游客身份访问（未登录用户）
-     */
     {
         path: '/register',
         name: 'Register',
-        component: () => import('@/views/user_register.vue'),
+        component: Register,
         meta: {
             title: '注册',
             requireGuest: true
         }
     },
-    /**
-     * 用户信息页面路由
-     * 需要登录用户访问（已登录用户）
-     */
     {
-        path: '/profile',
-        name: 'Profile',
-        component: () => import('@/views/user_profile.vue'),
-        meta: {
-            title: '用户信息',
-            requireAuth: true
-        }
-    },
-    /**
-     * 首页路由
-     * 无需登录即可访问（未登录用户，已登录用户）
-     */
-    {
-        path: '/home',
-        name: 'Home',
-        component: () => import('@/views/home_page.vue'),
-        meta: {
-            title: '首页'
-        }
-    },
+        path: '/',
+        component: Layout,
+        redirect: '/home',
+        children: [
+            {
+                path: 'home',
+                name: 'Home',
+                component: Home,
+                meta: {
+                    title: '首页',
+                    icon: 'HomeFilled'
+                }
+            },
+            {
+                path: 'profile',
+                name: 'Profile',
+                component: Profile,
+                meta: {
+                    title: '个人资料',
+                    requireAuth: true,
+                    icon: 'User'
+                }
+            }
+        ]
+    }
 ];
 
 /**
