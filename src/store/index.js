@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia';
+import {defineStore} from 'pinia';
 import {computed, ref} from "vue";
 import auth from "@/api/auth";
 
@@ -23,13 +23,14 @@ export const useUserStore = defineStore('user',() => {
     /**
      * 用户登录功能
      * @param {Object} data - 登录表单数据
-     * @param {string} data.username - 用户名
+     * @param {string} data.account - 账号
      * @param {string} data.password - 密码
      * @param {boolean} data.rememberMe - 是否记住登录状态
      * @returns {Promise<Object>} 登录接口返回的结果
      */
     const login = async (data) => {
         const result = await auth.login(data);
+        console.log(result)
 
         token.value = result.data.token;
         userInfo.value = result.data.user;
@@ -51,8 +52,7 @@ export const useUserStore = defineStore('user',() => {
      * @returns {Promise<Object>} 注册接口返回的结果
      */
     const register = async (data) => {
-        const result = await auth.register(data);
-        return result;
+        return await auth.register(data);
     }
 
     /**

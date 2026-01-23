@@ -1,5 +1,3 @@
- 模板
-<!-- src/views/Home.vue -->
 <template>
   <div class="home-container">
     <!-- 页面头部区域：展示标题与用户信息下拉菜单 -->
@@ -48,8 +46,8 @@
               <span class="value">{{ userInfo?.username }}</span>
             </div>
             <div class="detail-item">
-              <span class="label">昵称：</span>
-              <span class="value">{{ userInfo?.nickname }}</span>
+              <span class="label">账号：</span>
+              <span class="value">{{ userInfo?.account }}</span>
             </div>
             <div class="detail-item">
               <span class="label">邮箱：</span>

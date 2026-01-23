@@ -1,5 +1,3 @@
- 模板
-<!-- src/views/Register.vue -->
 <template>
   <div class="register-container">
     <div class="register-box">
@@ -15,25 +13,25 @@
           class="register-form"
           @keyup.enter="handleRegister"
       >
-        <el-form-item prop="username">
+        <el-form-item prop="account">
           <el-input
-              v-model="registerForm.username"
-              placeholder="请输入用户名（3-20位字母、数字、下划线）"
+              v-model="registerForm.account"
+              placeholder="请输入账号（3-20位字母、数字、下划线）"
               prefix-icon="User"
               size="large"
               clearable
           />
         </el-form-item>
 
-        <el-form-item prop="nickname">
-          <el-input
-              v-model="registerForm.nickname"
-              placeholder="请输入昵称"
-              prefix-icon="User"
-              size="large"
-              clearable
-          />
-        </el-form-item>
+<!--        <el-form-item prop="nickname">-->
+<!--          <el-input-->
+<!--              v-model="registerForm.nickname"-->
+<!--              placeholder="请输入昵称"-->
+<!--              prefix-icon="User"-->
+<!--              size="large"-->
+<!--              clearable-->
+<!--          />-->
+<!--        </el-form-item>-->
 
         <el-form-item prop="email">
           <el-input
@@ -93,7 +91,7 @@
 
         <div class="register-footer">
           <span>已有账户?</span>
-          <el-link type="primary" :underline="false" @click="$router.push('/login')">
+          <el-link type="primary" :underline="false" @click="router.push('/login')">
             立即登录
           </el-link>
         </div>
@@ -104,9 +102,11 @@
 
 <script setup>
 import { ref, reactive } from 'vue';
-import {createRouter as $router, useRouter} from 'vue-router';
+import {useRouter} from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { useUserStore } from '@/store';
+
+console.log('Register.vue')
 
 const router = useRouter();
 const userStore = useUserStore();
@@ -118,8 +118,7 @@ const loading = ref(false);
  * 注册表单数据模型
  */
 const registerForm = reactive({
-  username: '',
-  nickname: '',
+  account: '',
   email: '',
   phone: '',
   password: '',
@@ -134,12 +133,13 @@ const registerForm = reactive({
  */
 const validateUsername = (rule, value, callback) => {
   if (!value) {
-    callback(new Error('请输入用户名'));
+    callback(new Error('请输入账号'));
   } else if (!/^[a-zA-Z0-9_]+$/.test(value)) {
-    callback(new Error('用户名只能包含字母、数字和下划线'));
+    callback(new Error('账号只能包含字母、数字和下划线'));
   } else if (value.length < 3 || value.length > 20) {
-    callback(new Error('用户名长度3-20个字符'));
-  } else {
+    callback(new Error('账号长度3-20个字符'));
+    //这里需要查数据库获得账号是否已存在，记得添加
+  }else {
     callback();
   }
 };
@@ -180,12 +180,8 @@ const validateConfirmPassword = (rule, value, callback) => {
  * 注册表单验证规则配置
  */
 const registerRules = {
-  username: [
+  account: [
     { validator: validateUsername, trigger: 'blur' }
-  ],
-  nickname: [
-    { required: true, message: '请输入昵称', trigger: 'blur' },
-    { min: 2, max: 20, message: '昵称长度2-20个字符', trigger: 'blur' }
   ],
   email: [
     { required: true, message: '请输入邮箱', trigger: 'blur' },

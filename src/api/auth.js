@@ -8,7 +8,7 @@ export default {
     /**
      * 用户登录接口
      * @param {Object} data - 登录表单数据
-     * @param {string} data.username - 用户名
+     * @param {string} data.account - 账号
      * @param {string} data.password - 密码
      * @returns {Promise} 返回登录结果的Promise对象
      */
@@ -23,7 +23,7 @@ export default {
     /**
      * 用户注册接口
      * @param {Object} data - 注册表单数据
-     * @param {string} data.username - 用户名
+     * @param {string} data.account - 账号
      * @param {string} data.password - 密码
      * @param {string} data.email - 邮箱地址
      * @returns {Promise} 返回注册结果的Promise对象

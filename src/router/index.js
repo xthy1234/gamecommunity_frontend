@@ -41,16 +41,28 @@ const  routes =[
         }
     },
     /**
+     * 用户信息页面路由
+     * 需要登录用户访问（已登录用户）
+     */
+    {
+        path: '/profile',
+        name: 'Profile',
+        component: () => import('@/views/user_profile.vue'),
+        meta: {
+            title: '用户信息',
+            requireAuth: true
+        }
+    },
+    /**
      * 首页路由
-     * 需要认证身份访问（已登录用户）
+     * 无需登录即可访问（未登录用户，已登录用户）
      */
     {
         path: '/home',
         name: 'Home',
-        component: () => import('@/views/main_home.vue'),
+        component: () => import('@/views/home_page.vue'),
         meta: {
-            title: '首页',
-            requireAuth: true
+            title: '首页'
         }
     },
 ];
@@ -71,12 +83,12 @@ const router = createRouter({
  * @param {Object} from - 当前导航正要离开的路由对象
  * @param {Function} next - 用来resolve这个钩子的函数，必须调用
  */
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to_path, from_path, next) => {
     const userStore = useUserStore();
 
     // 设置页面标题
-    if (to.meta.title) {
-        document.title = `${to.meta.title} - 用户系统`;
+    if (to_path.meta.title) {
+        document.title = `${to_path.meta.title} - 用户系统`;
     }
 
     // 检查并处理token过期情况
@@ -86,19 +98,19 @@ router.beforeEach(async (to, from, next) => {
     }
 
     // 权限验证逻辑
-    if (to.matched.some(record => record.meta.requireAuth)) {
+    if (to_path.matched.some(record => record.meta.requireAuth)) {
         // 需要认证的路由检查是否已登录
         if (!userStore.isLogin) {
             next({
                 path: '/login',
                 query: {
-                    redirect: to.fullPath
+                    redirect: to_path.fullPath
                 }
             });
         } else {
             next();
         }
-    } else if (to.matched.some(record => record.meta.requireGuest)) {
+    } else if (to_path.matched.some(record => record.meta.requireGuest)) {
         // 需要游客身份的路由检查是否已登录
         if (userStore.isLogin) {
             next({

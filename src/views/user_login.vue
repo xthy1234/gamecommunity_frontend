@@ -14,9 +14,9 @@
         class="login-form"
         @keyup.enter="handlelogin"
         label-width="80px">
-      <el-form-item prop="username">
-        <el-input v-model="loginForm.username"
-                  placeholder="请输入用户名"
+      <el-form-item prop="account">
+        <el-input v-model="loginForm.account"
+                  placeholder="请输入登录账号"
                   prefix-icon="User"
                   size="large"
                   clearable
@@ -35,7 +35,10 @@
       <el-form-item>
         <el-checkbox v-model="loginForm.rememberMe">记住我</el-checkbox>
         <div style="float: right;">
-          <el-link type="primary" :underline="false" @click="$router.push('/forgot')">
+          <el-link
+              type="primary"
+              :underline="false"
+              @click="goToForgotPassword">
             忘记密码
           </el-link>
         </div>
@@ -56,8 +59,7 @@
         <el-link
             type="primary"
             :underline="false"
-            @click="$router.push('/register')"
-        >
+            @click="goToRegister">
           立即注册
         </el-link>
       </div>
@@ -71,13 +73,13 @@
 import {useUserStore} from "@/store";
 import {ref} from "vue";
 import {ElMessage} from "element-plus";
-import {createRouter as $router, useRoute, useRouter} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 
 const router = useRouter();
 const route = useRoute();
 const userStore = useUserStore();
 
-// 表单引用，用于调用表单方法如 validate()
+
 const loginFormRef= ref();
 
 // 控制登录按钮加载状态
@@ -85,15 +87,21 @@ const loading = ref(false);
 
 // 登录表单数据模型
 const loginForm = ref({
-  username: '',
+  account: '',
   password: '',
   rememberMe: false
 });
+const goToRegister = () => {
+  router.push('/register');
+};
 
+const goToForgotPassword = () => {
+  router.push('/forgot');
+};
 // 登录表单校验规则
 const loginRules = {
-  username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' }
+  account: [
+    { required: true, message: '请输入登录账号', trigger: 'blur' }
   ],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
@@ -106,16 +114,23 @@ const loginRules = {
  * 验证表单 -> 设置加载状态 -> 调用 store 的登录方法 -> 根据 redirect 参数跳转页面
  */
 const handlelogin = async () => {
+  //console.log("点击了登录按钮")
   try {
+    //console.log("触发表单验证")
+    if(!loginFormRef.value){
+      throw new Error('表单引用未找到');
+    }
     // 触发表单验证
     await loginFormRef.value.validate();
-    
+    //console.log("开始登录流程")
     // 开始登录流程，显示加载动画
     loading.value = true;
-    
+    //console.log("test")
+    //console.log(loginForm.value)
     // 执行登录操作
     await userStore.login(loginForm.value);
-    
+    //console.log("test")
+    //console.log(loginForm.value)
     // 登录成功后关闭加载动画
     loading.value = false;
     
@@ -129,6 +144,7 @@ const handlelogin = async () => {
 
   } catch (error) {
     // 登录失败时关闭加载动画
+    console.error('验证失败:', error)
     loading.value = false;
     
     // 显示错误信息（排除表单验证失败的情况）
