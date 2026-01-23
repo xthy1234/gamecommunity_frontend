@@ -3,7 +3,7 @@
     <!-- 页面头部区域：展示标题与用户信息下拉菜单 -->
     <div class="header">
       <div class="header-left">
-        <h1>欢迎来到用户系统</h1>
+        <h1>个人资料</h1>
       </div>
       <div class="header-right">
         <!-- 用户信息下拉菜单 -->
@@ -43,7 +43,7 @@
           <div class="user-details">
             <div class="detail-item">
               <span class="label">用户名：</span>
-              <span class="value">{{ userInfo?.username }}</span>
+              <span class="value">{{ userInfo?.name }}</span>
             </div>
             <div class="detail-item">
               <span class="label">账号：</span>
@@ -78,7 +78,7 @@
                 </div>
               </template>
               <p>更新您的个人信息</p>
-              <el-button type="primary" @click="$router.push('/profile')">去修改</el-button>
+              <el-button type="primary" @click="goToProfile">去修改</el-button>
             </el-card>
           </el-col>
           <!-- 修改密码快捷入口 -->
@@ -91,7 +91,7 @@
                 </div>
               </template>
               <p>定期更改密码保护账户安全</p>
-              <el-button type="primary" @click="$router.push('/password')">去修改</el-button>
+              <el-button type="primary" @click="goToPassword">去修改</el-button>
             </el-card>
           </el-col>
           <!-- 账户设置快捷入口 -->
@@ -104,7 +104,7 @@
                 </div>
               </template>
               <p>管理您的账户偏好设置</p>
-              <el-button type="primary" @click="$router.push('/settings')">去设置</el-button>
+              <el-button type="primary" @click="goToSettings">去设置</el-button>
             </el-card>
           </el-col>
         </el-row>
@@ -115,7 +115,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import {createRouter as $router, useRouter} from 'vue-router';
+import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { ArrowDown, User, Lock, Setting } from '@element-plus/icons-vue';
 import { useUserStore } from '@/store';
@@ -165,10 +165,23 @@ const handleCommand = async (command) => {
       // 用户取消
     }
   } else if (command === 'profile') {
-    router.push('/profile');
+    await router.push('/profile');
   } else if (command === 'settings') {
-    router.push('/settings');
+    await router.push('/ModifyUserSettings');
   }
+};
+
+// 新增导航方法
+const goToProfile = () => {
+  router.push('/modifyUserProfile');
+};
+
+const goToPassword = () => {
+  router.push('/modifyUserPassword');
+};
+
+const goToSettings = () => {
+  router.push('/ModifyUserSettings');
 };
 
 // 组件挂载时自动加载用户信息

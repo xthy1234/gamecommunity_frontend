@@ -31,9 +31,11 @@ export const useUserStore = defineStore('user',() => {
     const login = async (data) => {
         const result = await auth.login(data);
         console.log(result)
-
-        token.value = result.data.token;
-        userInfo.value = result.data.user;
+        console.log(token.value)
+        console.log(result.token)
+        console.log(result.userInfo)
+        token.value = result.token;
+        userInfo.value = result.userInfo;
 
         localStorage.setItem('token', token.value);
         localStorage.setItem('userInfo', JSON.stringify(userInfo.value));

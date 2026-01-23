@@ -140,8 +140,8 @@ const handlelogin = async () => {
       : route.query.redirect;
 
     // 跳转到目标页面或首页
-    router.push(redirect || '/');
-
+    await router.push(redirect || '/');
+    console.log("登录成功")
   } catch (error) {
     // 登录失败时关闭加载动画
     console.error('验证失败:', error)

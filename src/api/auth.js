@@ -42,7 +42,7 @@ export default {
      */
     getUserInfo(){
         return request({
-            url: '/api/auth/user',
+            url: '/api/auth/userinfo',
             method: 'get'
         });
     },
